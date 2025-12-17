@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentation Flow Mastery – C1/C2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+      background-color: #f1f5f9;
+    }
+    .flip-card { height: auto; min-height: 44px; cursor: pointer; }
+    .flashcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+    .flip-card-inner { position: relative; width: 100%; height: 100%; border-radius: 0.375rem; }
+    
+    .flip-card-front {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.375rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.4rem;
+      text-align: center;
+      line-height: 1.2;
+      font-size: 0.75rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="p-3">
+
+<div class="max-w-6xl mx-auto space-y-3">
+
+  <header class="bg-white p-4 rounded-xl shadow-none border-b-2 border-sky-400">
+    <h1 class="text-3xl font-extrabold text-slate-900">C1/C2 Rhetorical Bridge</h1>
+    <p class="text-slate-700 font-bold tracking-widest text-sm uppercase">Interactive Presentation Simulator</p>
+  </header>
+
+  <div class="space-y-4">
+
+    <!-- TOP: CARDS -->
+    <section class="bg-white p-4 rounded-xl shadow-none border border-slate-200 space-y-2">
+      <h2 class="text-xl font-bold text-slate-700 uppercase">1. Select a Transition</h2>
+      <div id="flashcards-grid" class="flashcards"></div>
+    </section>
+
+    <!-- BELOW: EXERCISE -->
+    <section class="bg-slate-50 p-4 rounded-xl shadow-none space-y-2 border border-slate-200">
+      <h2 class="text-slate-700 font-extrabold text-base uppercase">2. Practice Arena</h2>
+      <p class="text-sm text-slate-800 leading-snug"><strong>Instructions:</strong> Read the <strong><em>previous point</em></strong> carefully. Choose a transition that logically responds to it and matches the rhetorical task. Then complete the sentence in a clear, natural, academic way.</p>
+
+      <div class="rounded-lg p-2 bg-sky-50 border border-sky-200">
+        <span class="text-xs font-bold text-sky-700 uppercase">Current Topic</span>
+        <p id="current-topic" class="text-base font-semibold uppercase text-slate-900" style="font-family: 'Inter', sans-serif;"></p>
+      </div>
+
+      <div class="rounded-lg p-2 bg-rose-50 border border-rose-200">
+        <span class="text-xs font-bold text-rose-700 uppercase">Rhetorical Task</span>
+        <p id="current-goal" class="text-base font-medium text-slate-900"></p>
+      </div>
+
+      <div class="rounded-lg p-2 bg-amber-50 border border-amber-200">
+        <span class="text-xs font-bold text-amber-700 uppercase">Previous Point</span>
+        <p id="previous-point" class="text-sm text-slate-900"></p>
+      </div>
+
+      <textarea id="student-input" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 text-sm focus:ring-1 focus:ring-sky-400 outline-none" rows="2" placeholder="continue the sentence..."></textarea>
+
+      <div class="flex gap-2">
+        <button onclick="checkAnswer()" class="flex-1 bg-sky-500 hover:bg-sky-400 text-white font-bold py-1 rounded-md">Check</button>
+        <button onclick="newChallenge()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg">New</button>
+      </div>
+
+      <p id="feedback" class="text-sm font-semibold"></p>
+
+      <button onclick="toggleModel()" class="mt-1 flex items-center gap-2 text-sm font-bold text-slate-800 hover:underline"><span class="text-xl">👁️</span> SHOW MODEL ANSWER</button>
+      <div id="model-answer" class="hidden mt-2 text-base font-bold text-slate-900"></div>
+      <p id="encouragement" class="mt-2 text-sm font-semibold text-slate-700">Keep going — clarity and flow come with practice.</p>
+    </section>
+
+  </div>
+
+</div>
+
+<script>
+// Ensure DOM is loaded before running scripts
+document.addEventListener('DOMContentLoaded', () => {
+const data = [
+  // POSITIVE SHIFT (problem → opportunity)
+  { phrase: "Moving forward, let us consider", goal: "positive" },
+  { phrase: "Rather than viewing this as a limitation", goal: "positive" },
+  { phrase: "This challenge, however, also presents an opportunity", goal: "positive" },
+
+  // LOGICAL DEVELOPMENT (reasoning → next step)
+  { phrase: "Following this line of thought", goal: "logic" },
+  { phrase: "With this in mind", goal: "logic" },
+  { phrase: "Building on this reasoning", goal: "logic" },
+
+  // CONTRAST (theory → reality / qualification)
+  { phrase: "While this may hold true in theory", goal: "contrast" },
+  { phrase: "That said", goal: "contrast" },
+  { phrase: "However, in practice", goal: "contrast" },
+
+  // BRIDGING THEMES (closing one focus → opening another)
+  { phrase: "To bridge this with our next topic", goal: "bridge" },
+  { phrase: "This leads us to consider", goal: "bridge" },
+  { phrase: "Seen in a wider context", goal: "bridge" }
+];
+
+const topics = [
+  "Online Learning",
+  "Social Media Use",
+  "Remote Work",
+  "Public Transportation",
+  "Healthy Lifestyles",
+  "Climate Change Awareness",
+  "Digital Privacy",
+  "Urban Green Spaces",
+  "Artificial Intelligence in Daily Life",
+  "Work–Life Balance"
+];
+const goals = [
+  { text: "Move from a negative problem to a positive opportunity.", key: "positive" },
+  { text: "Contrast theoretical benefits with practical risks.", key: "contrast" },
+  { text: "Connect ideas logically.", key: "logic" },
+  { text: "Bridge two distinct themes.", key: "bridge" }
+];
+
+
+
+let currentGoalKey = "";
+
+let currentModel = "";
+let currentPrevious = "";
+
+
+window.newChallenge = function () {
+  const g = goals[Math.floor(Math.random()*goals.length)];
+  currentGoalKey = g.key;
+  document.getElementById('current-topic').innerText = topics[Math.floor(Math.random()*topics.length)];
+  document.getElementById('current-goal').innerText = g.text;
+  document.getElementById('student-input').value = "";
+  document.getElementById('feedback').innerText = "";
+  document.getElementById('model-answer').classList.add('hidden');
+
+  const previousIdeas = {
+    positive: [
+      "This issue is often seen as a serious limitation.",
+      "Many discussions focus primarily on negative outcomes.",
+      "At first glance, this situation appears problematic."
+    ],
+    logic: [
+      "Several factors contribute to this development.",
+      "This trend has become increasingly evident over time.",
+      "These changes have already begun to shape current practices."
+    ],
+    contrast: [
+      "In theory, this approach offers clear advantages.",
+      "On paper, the benefits appear convincing.",
+      "This idea is often presented as an ideal solution."
+    ],
+    bridge: [
+      "So far, we have focused mainly on one aspect of the issue.",
+      "This discussion has concentrated on a specific dimension.",
+      "Up to this point, attention has been limited to a single area."
+    ]
+  };
+
+  const pool = previousIdeas[currentGoalKey];
+  currentPrevious = pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('previous-point').innerText = currentPrevious;
+
+  const valid = data.filter(d => d.goal === currentGoalKey);
+  const chosen = valid[Math.floor(Math.random()*valid.length)];
+  currentModel = `${currentPrevious} ${chosen.phrase} when we examine ${document.getElementById('current-topic').innerText.toLowerCase()} in more detail.`;
+  document.getElementById('model-answer').innerText = currentModel;
+}
+
+window.checkAnswer = function () {
+  const input = document.getElementById('student-input').value;
+  const match = data.find(d => input.includes(d.phrase));
+  const feedback = document.getElementById('feedback');
+
+  if (!match) {
+    feedback.textContent = "Select a transition and use it in your sentence.";
+    feedback.className = "text-sm font-semibold text-slate-700";
+  } else if (match.goal === currentGoalKey) {
+    feedback.textContent = "Excellent rhetorical choice.";
+    feedback.className = "text-sm font-semibold text-sky-700";
+  } else {
+    feedback.textContent = "This transition doesn’t fully match the task.";
+    feedback.className = "text-sm font-semibold text-sky-700";
+  }
+}
+
+const grid = document.getElementById('flashcards-grid');
+if (!grid) return;
+const goalColors = {
+  positive: ['bg-emerald-50','bg-emerald-100'],
+  logic: ['bg-sky-50','bg-sky-100'],
+  contrast: ['bg-amber-50','bg-amber-100'],
+  bridge: ['bg-rose-50','bg-rose-100']
+};
+
+const goalRings = {
+  positive: 'ring-emerald-300',
+  logic: 'ring-sky-300',
+  contrast: 'ring-amber-300',
+  bridge: 'ring-rose-300'
+};
+
+let currentIndex = 0;
+
+function selectCard(index) {
+  currentIndex = index;
+  document.getElementById('student-input').value = `${data[index].phrase} `;
+  document.querySelectorAll('.flip-card').forEach((c,idx)=>{
+    c.classList.remove('ring-2','ring-emerald-400','ring-indigo-400','ring-amber-400','ring-rose-400');
+    if (idx === index) {
+      c.classList.add('ring-2', goalRings[data[index].goal]);
+    }
+  });
+}
+
+data.forEach((item,i)=>{
+  const card=document.createElement('div');
+  card.className='flip-card';
+  card.tabIndex = 0;
+  card.onclick = () => selectCard(i);
+
+  const palette = goalColors[item.goal];
+  const color = palette[Math.floor(Math.random()*palette.length)];
+
+  card.innerHTML=`
+  <div class="flip-card-inner shadow-none">
+    <div class="flip-card-front ${color} text-slate-900 font-semibold text-sm">${item.phrase}</div>
+  </div>`;
+  grid.appendChild(card);
+});
+
+
+newChallenge();
+
+// Keyboard navigation
+window.addEventListener('keydown', (e) => {
+  const cards = document.querySelectorAll('.flip-card');
+  if (!cards.length) return;
+
+  const cols = 3;
+
+  if (e.key === 'ArrowRight') currentIndex = Math.min(currentIndex + 1, cards.length - 1);
+  if (e.key === 'ArrowLeft') currentIndex = Math.max(currentIndex - 1, 0);
+  if (e.key === 'ArrowDown') currentIndex = Math.min(currentIndex + cols, cards.length - 1);
+  if (e.key === 'ArrowUp') currentIndex = Math.max(currentIndex - cols, 0);
+
+  if (e.key === 'Enter') {
+    selectCard(currentIndex);
+    return;
+  }
+
+  selectCard(currentIndex);
+});
+
+window.toggleModel = function () {
+  const box = document.getElementById('model-answer');
+  box.classList.toggle('hidden');
+}
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
